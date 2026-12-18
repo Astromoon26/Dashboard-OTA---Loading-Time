@@ -2713,10 +2713,24 @@ function populateFRBUs(f) {
 }
 
 function populateFRModas(f) {
-  const seen=new Set();
-  Object.keys(FR.summary).forEach(k => { if(matchFRKey(k,{...f,moda:'ALL'})) seen.add(k.split('|')[2]); });
-  buildMS('frMsModa', [...seen].sort(), 'Moda');
+  const cur = getMS('frMsModa'); // simpan seleksi sebelumnya
+  const seen = new Set();
+  Object.keys(FR.summary).forEach(k => { if (matchFRKey(k, { ...f, moda: 'ALL' })) seen.add(k.split('|')[2]); });
+  const opts = [...seen].sort();
+  buildMS('frMsModa', opts, 'Moda');
+  // Restore previous selection where still valid
+  if (cur !== 'ALL') {
+    const valid = cur.filter(v => opts.includes(v));
+    if (valid.length > 0) {
+      const el = document.getElementById('frMsModa');
+      if (el) {
+        el.querySelectorAll('input.ms-cb').forEach(cb => { cb.checked = valid.includes(cb.value); });
+        setMSLabel('frMsModa', 'Moda');
+      }
+    }
+  }
 }
+
 
 function populateFRVendors(f) {
   const cur = getMS('frMsVendor');
